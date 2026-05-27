@@ -23,9 +23,9 @@ export default function Contacts() {
     try {
       const res = await fetch('/api/sheets/export')
       const data = await res.json()
-      alert(`已导出到: ${data.filepath}`)
+      alert(`Exported to: ${data.filepath}`)
     } catch (e) {
-      alert('导出失败')
+      alert('Export failed')
     }
   }
 
@@ -35,31 +35,40 @@ export default function Contacts() {
     setLoading(false)
   }
 
+  const getPlatformIcon = (platform) => {
+    switch(platform) {
+      case 'youtube': return '📺'
+      case 'tiktok': return '🎵'
+      case 'instagram': return '📷'
+      default: return '👤'
+    }
+  }
+
   return (
     <div>
       <div style={styles.header}>
-        <h1 style={styles.title}>联系人管理</h1>
+        <h1 style={styles.title}>Contacts</h1>
         <div style={styles.actions}>
           <button style={styles.refreshBtn} onClick={handleRefresh} disabled={loading}>
-            {loading ? '同步中...' : '🔄 同步 Sheets'}
+            {loading ? 'Syncing...' : '🔄 Sync Sheets'}
           </button>
           <button style={styles.exportBtn} onClick={handleExport}>
-            📥 导出 CSV
+            📥 Export CSV
           </button>
         </div>
       </div>
 
-      {/* 筛选器 */}
+      {/* Filters */}
       <div style={styles.filters}>
         <input 
           type="text" 
-          placeholder="🔍 搜索用户名或邮箱..."
+          placeholder="🔍 Search username or email..."
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={styles.searchInput}
         />
         <div style={styles.filterBtns}>
-          {['all', 'youtube', 'tiktok'].map(f => (
+          {['all', 'youtube', 'tiktok', 'instagram'].map(f => (
             <button
               key={f}
               style={{
@@ -68,25 +77,28 @@ export default function Contacts() {
               }}
               onClick={() => setFilter(f)}
             >
-              {f === 'all' ? '全部' : f === 'youtube' ? '📺 YouTube' : '🎵 TikTok'}
+              {f === 'all' ? 'All' : 
+                f === 'youtube' ? '📺 YouTube' : 
+                f === 'tiktok' ? '🎵 TikTok' : 
+                '📷 Instagram'}
             </button>
           ))}
         </div>
       </div>
 
-      {/* 联系人表格 */}
+      {/* Contacts Table */}
       <div style={styles.tableWrapper}>
         <table style={styles.table}>
           <thead>
             <tr>
               <th style={styles.th}>#</th>
-              <th style={styles.th}>平台</th>
-              <th style={styles.th}>用户名</th>
-              <th style={styles.th}>显示名称</th>
-              <th style={styles.th}>邮箱</th>
-              <th style={styles.th}>主页链接</th>
-              <th style={styles.th}>发现时间</th>
-              <th style={styles.th}>状态</th>
+              <th style={styles.th}>Platform</th>
+              <th style={styles.th}>Username</th>
+              <th style={styles.th}>Display Name</th>
+              <th style={styles.th}>Email</th>
+              <th style={styles.th}>Profile Link</th>
+              <th style={styles.th}>Discovered</th>
+              <th style={styles.th}>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -95,7 +107,7 @@ export default function Contacts() {
                 <td style={styles.td}>{i + 1}</td>
                 <td style={styles.td}>
                   <span style={styles.platformBadge}>
-                    {contact.platform === 'youtube' ? '📺' : '🎵'}
+                    {getPlatformIcon(contact.platform)}
                   </span>
                 </td>
                 <td style={styles.td}>{contact.username}</td>
@@ -106,20 +118,20 @@ export default function Contacts() {
                       {contact.email}
                     </a>
                   ) : (
-                    <span style={styles.noEmail}>暂无</span>
+                    <span style={styles.noEmail}>No email</span>
                   )}
                 </td>
                 <td style={styles.td}>
-                  <a href={contact.url} target="_blank" style={styles.link}>
-                    访问 →
+                  <a href={contact.url} target="_blank" rel="noopener noreferrer" style={styles.link}>
+                    Visit →
                   </a>
                 </td>
                 <td style={styles.td}>{contact.discovered_at}</td>
                 <td style={styles.td}>
                   <span style={{
                     ...styles.statusBadge,
-                    background: contact.status === '待联系' ? '#e0e7ff' : '#d1fae5',
-                    color: contact.status === '待联系' ? '#4f46e5' : '#059669'
+                    background: contact.status === 'Pending' ? '#e0e7ff' : '#d1fae5',
+                    color: contact.status === 'Pending' ? '#4f46e5' : '#059669'
                   }}>
                     {contact.status}
                   </span>
@@ -131,18 +143,18 @@ export default function Contacts() {
 
         {filteredContacts.length === 0 && (
           <div style={styles.empty}>
-            <p>暂无联系人</p>
+            <p>No contacts found</p>
             <p style={{ fontSize: '13px', color: '#999' }}>
-              请先运行邮箱提取器，或检查 Google Sheets 配置
+              Run the extractor or check Google Sheets configuration
             </p>
           </div>
         )}
       </div>
 
-      {/* 统计 */}
+      {/* Stats */}
       <div style={styles.stats}>
-        共 {filteredContacts.length} 位联系人
-        {contacts.length > filteredContacts.length && ` (筛选自 ${contacts.length} 总数)`}
+        {filteredContacts.length} contacts
+        {contacts.length > filteredContacts.length && ` (filtered from ${contacts.length} total)`}
       </div>
     </div>
   )
@@ -185,10 +197,12 @@ const styles = {
     display: 'flex',
     gap: '16px',
     marginBottom: '20px',
-    alignItems: 'center'
+    alignItems: 'center',
+    flexWrap: 'wrap'
   },
   searchInput: {
     flex: 1,
+    minWidth: '200px',
     maxWidth: '400px',
     padding: '10px 16px',
     borderRadius: '8px',
