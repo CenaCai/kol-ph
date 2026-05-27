@@ -1,0 +1,37 @@
+{
+  "name": "kol-outreach",
+  "version": "1.0.0",
+  "description": "KOL自动化邀约工具",
+  
+  "youtube": {
+    "email": "your_email@gmail.com",
+    "password": "your_password",
+    "max_daily_messages": 30
+  },
+  
+  "tiktok": {
+    "username": "your_username",
+    "password": "your_password",
+    "max_daily_messages": 10
+  },
+  
+  "google_sheets": {
+    "spreadsheet_id": "your_spreadsheet_id_here",
+    "credentials_path": "./google_credentials.json"
+  },
+  
+  "email": {
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "sender_email": "your_email@gmail.com",
+    "sender_password": "your_app_password",
+    "max_daily_emails": 100
+  },
+  
+  "automation": {
+    "random_delay_min": 3,
+    "random_delay_max": 8,
+    "scroll_random": true,
+    "type_simulation": true
+  }
+}
